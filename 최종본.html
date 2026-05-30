@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>신경계물리치료학2</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+      color: #f7f3df;
+      background:
+        radial-gradient(circle at top left, rgba(255,255,255,0.08), transparent 28%),
+        linear-gradient(135deg, #17382f, #0d211c 75%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 34px 34px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      box-shadow: inset 0 0 170px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .slide {
+      display: none;
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      padding: 64px 80px;
+      z-index: 2;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .chalk {
+      text-shadow:
+        0 0 1px rgba(255,255,255,0.9),
+        0 0 7px rgba(255,255,255,0.16);
+    }
+
+    .page-number {
+      position: absolute;
+      left: 48px;
+      bottom: 34px;
+      font-size: 18px;
+      opacity: 0.55;
+    }
+
+    .yellow {
+      color: #f6e27a;
+    }
+
+    .title-slide {
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .title-writing-board {
+      position: relative;
+      width: 1160px;
+      height: 180px;
+      margin-bottom: 20px;
+    }
+
+    .title-svg {
+      width: 1160px;
+      height: 180px;
+      overflow: visible;
+    }
+
+    .title-letter {
+      font-size: 88px;
+      font-weight: 800;
+      fill: transparent;
+      stroke: #f7f3df;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 520;
+      stroke-dashoffset: 520;
+      filter: drop-shadow(0 0 5px rgba(255,255,255,0.22));
+      animation:
+        drawLetter 0.55s ease forwards,
+        fillLetter 0.35s ease forwards;
+    }
+
+    .letter1  { animation-delay: 0.10s, 0.50s; }
+    .letter2  { animation-delay: 0.38s, 0.78s; }
+    .letter3  { animation-delay: 0.66s, 1.06s; }
+    .letter4  { animation-delay: 0.94s, 1.34s; }
+    .letter5  { animation-delay: 1.22s, 1.62s; }
+    .letter6  { animation-delay: 1.50s, 1.90s; }
+    .letter7  { animation-delay: 1.78s, 2.18s; }
+    .letter8  { animation-delay: 2.06s, 2.46s; }
+    .letter9  { animation-delay: 2.34s, 2.74s; }
+
+    .writing-chalk {
+      position: absolute;
+      width: 64px;
+      height: 18px;
+      background: #f7f3df;
+      border-radius: 10px;
+      left: 78px;
+      top: 78px;
+      transform: rotate(-13deg);
+      opacity: 0;
+      box-shadow:
+        0 0 8px rgba(255,255,255,0.55),
+        inset -8px 0 8px rgba(0,0,0,0.2);
+      animation: chalkWriteAcross 3.3s ease forwards;
+    }
+
+    .writing-chalk::after {
+      content: "";
+      position: absolute;
+      right: -10px;
+      top: 5px;
+      width: 20px;
+      height: 10px;
+      background: rgba(247,243,223,0.55);
+      border-radius: 50%;
+      filter: blur(4px);
+    }
+
+    .chalk-dust-point {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(247,243,223,0.45);
+      opacity: 0;
+      filter: blur(1px);
+      animation: dustFloat 0.8s ease forwards;
+    }
+
+    .dust1 { left: 170px; top: 96px; animation-delay: 0.45s; }
+    .dust2 { left: 280px; top: 70px; animation-delay: 0.72s; }
+    .dust3 { left: 415px; top: 100px; animation-delay: 1.04s; }
+    .dust4 { left: 535px; top: 76px; animation-delay: 1.38s; }
+    .dust5 { left: 668px; top: 103px; animation-delay: 1.76s; }
+    .dust6 { left: 810px; top: 80px; animation-delay: 2.12s; }
+    .dust7 { left: 970px; top: 98px; animation-delay: 2.55s; }
+
+    .presenter {
+      font-size: 34px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 3.2s forwards;
+    }
+
+    .sub-caption {
+      margin-top: 42px;
+      font-size: 24px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 3.6s forwards;
+    }
+
+    .word-slide {
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 48px;
+    }
+
+    .word-transform {
+      display: flex;
+      gap: 42px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.4s ease;
+      animation: gatherWords 0.95s ease 2.55s forwards;
+    }
+
+    .word-transform:hover {
+      transform: scale(1.04);
+      color: #f6e27a;
+    }
+
+    .word-box {
+      position: relative;
+      width: 310px;
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.4s ease;
+    }
+
+    .ko-word,
+    .en-word {
+      position: absolute;
+      font-size: 78px;
+      font-weight: 800;
+      letter-spacing: -2px;
+      white-space: nowrap;
+    }
+
+    .ko-word {
+      opacity: 1;
+      transform: scale(1);
+      animation: koDisappear 0.65s ease forwards;
+    }
+
+    .en-word {
+      opacity: 0;
+      transform: scale(0.86);
+      animation: enAppear 0.65s ease forwards;
+    }
+
+    .word-box:nth-child(1) .ko-word,
+    .word-box:nth-child(1) .en-word {
+      animation-delay: 0.3s;
+    }
+
+    .word-box:nth-child(2) .ko-word,
+    .word-box:nth-child(2) .en-word {
+      animation-delay: 1s;
+    }
+
+    .word-box:nth-child(3) .ko-word,
+    .word-box:nth-child(3) .en-word {
+      animation-delay: 1.7s;
+    }
+
+    .definition-card {
+      font-size: 28px;
+      line-height: 1.65;
+      max-width: 1050px;
+      opacity: 0;
+      transform: translateY(24px);
+      pointer-events: none;
+      border: 2px solid rgba(247,243,223,0.62);
+      border-radius: 18px;
+      padding: 26px 34px;
+      background: rgba(255,255,255,0.045);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.24);
+      transition: 0.45s ease;
+    }
+
+    .definition-card.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .concept-intro-slide {
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .small-label {
+      font-size: 24px;
+      opacity: 0.72;
+      margin-bottom: 18px;
+    }
+
+    .big-sentence {
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: -2px;
+      max-width: 1180px;
+    }
+
+    .note-box {
+      margin-top: 46px;
+      border: 2px solid rgba(247,243,223,0.62);
+      border-radius: 18px;
+      padding: 24px 30px;
+      font-size: 28px;
+      line-height: 1.55;
+      max-width: 1080px;
+      background: rgba(255,255,255,0.045);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.24);
+    }
+
+    .flow-slide {
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .flow-title {
+      position: absolute;
+      top: 52px;
+      left: 70px;
+      font-size: 34px;
+      font-weight: 800;
+    }
+
+    .flow-subtitle {
+      position: absolute;
+      top: 102px;
+      left: 72px;
+      font-size: 20px;
+      opacity: 0.68;
+    }
+
+    .process-stage {
+      position: relative;
+      width: 1160px;
+      height: 500px;
+      margin-top: 25px;
+    }
+
+    .patient-center {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      width: 220px;
+      height: 112px;
+      transform: translate(-50%, -50%) scale(0.92);
+      border: 3px solid rgba(246,226,122,0.82);
+      border-radius: 26px;
+      background: rgba(246,226,122,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 27px;
+      font-weight: 800;
+      color: #f6e27a;
+      opacity: 0;
+      transition: 0.8s ease;
+      box-shadow: 0 0 32px rgba(246,226,122,0.16);
+    }
+
+    .process-stage.circle-mode .patient-center {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .step {
+      position: absolute;
+      border: 3px solid rgba(247, 243, 223, 0.88);
+      border-radius: 22px;
+      padding: 14px 12px;
+      font-size: 21px;
+      font-weight: 800;
+      width: 145px;
+      height: 128px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      opacity: 0;
+      transition:
+        left 0.95s ease,
+        top 0.95s ease,
+        transform 0.35s ease,
+        background 0.35s ease,
+        border-color 0.35s ease,
+        color 0.35s ease;
+      background: rgba(255,255,255,0.045);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.28);
+      gap: 8px;
+      transform: translateY(24px);
+    }
+
+    .step.large {
+      width: 178px;
+      line-height: 1.25;
+    }
+
+    .step:hover,
+    .step.selected {
+      transform: translateY(-5px) scale(1.045);
+      background: rgba(255,255,255,0.12);
+      border-color: #f6e27a;
+      color: #f6e27a;
+    }
+
+    .step.visible-step {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .step.linear1 { left: 20px; top: 205px; }
+    .step.linear2 { left: 210px; top: 205px; }
+    .step.linear3 { left: 400px; top: 205px; }
+    .step.linear4 { left: 590px; top: 205px; }
+    .step.linear5 { left: 815px; top: 205px; }
+    .step.linear6 { left: 1005px; top: 205px; }
+
+    .process-stage.circle-mode .circle1 { left: 500px; top: 0px; }
+    .process-stage.circle-mode .circle2 { left: 825px; top: 85px; }
+    .process-stage.circle-mode .circle3 { left: 825px; top: 260px; }
+    .process-stage.circle-mode .circle4 { left: 491px; top: 330px; }
+    .process-stage.circle-mode .circle5 { left: 155px; top: 260px; }
+    .process-stage.circle-mode .circle6 { left: 155px; top: 85px; }
+
+    .icon {
+      width: 40px;
+      height: 40px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.95;
+    }
+
+    .linear-arrow {
+      position: absolute;
+      width: 22px;
+      height: 3px;
+      background: rgba(247,243,223,0.86);
+      opacity: 0;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: opacity 0.35s ease;
+    }
+
+    .linear-arrow::after {
+      content: "";
+      position: absolute;
+      right: -2px;
+      top: -7px;
+      width: 16px;
+      height: 16px;
+      border-top: 3px solid rgba(247,243,223,0.86);
+      border-right: 3px solid rgba(247,243,223,0.86);
+      transform: rotate(45deg);
+    }
+
+    .linear-arrow.visible-arrow {
+      opacity: 1;
+      animation: drawArrow 0.45s ease forwards;
+    }
+
+    .process-stage.circle-mode .linear-arrow {
+      opacity: 0;
+    }
+
+    .la1 { left: 173px; top: 268px; }
+    .la2 { left: 363px; top: 268px; }
+    .la3 { left: 553px; top: 268px; }
+    .la4 { left: 781px; top: 268px; }
+    .la5 { left: 970px; top: 268px; }
+
+    .cycle-svg {
+      position: absolute;
+      inset: 0;
+      width: 1160px;
+      height: 500px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.7s ease 0.55s;
+    }
+
+    .process-stage.circle-mode .cycle-svg {
+      opacity: 1;
+    }
+
+    .cycle-arrow {
+      fill: none;
+      stroke: rgba(246,226,122,0.86);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 180;
+      stroke-dashoffset: 180;
+      marker-end: url(#arrowHead);
+      filter: drop-shadow(0 0 5px rgba(246,226,122,0.28));
+    }
+
+    .process-stage.circle-mode .arrow-cycle-1 {
+      animation: drawCycleArrow 0.45s ease 0.45s forwards;
+    }
+
+    .process-stage.circle-mode .arrow-cycle-2 {
+      animation: drawCycleArrow 0.45s ease 0.75s forwards;
+    }
+
+    .process-stage.circle-mode .arrow-cycle-3 {
+      animation: drawCycleArrow 0.45s ease 1.05s forwards;
+    }
+
+    .process-stage.circle-mode .arrow-cycle-4 {
+      animation: drawCycleArrow 0.45s ease 1.35s forwards;
+    }
+
+    .process-stage.circle-mode .arrow-cycle-5 {
+      animation: drawCycleArrow 0.45s ease 1.65s forwards;
+    }
+
+    .process-stage.circle-mode .arrow-cycle-6 {
+      animation: drawCycleArrow 0.45s ease 1.95s forwards;
+    }
+
+    .flow-detail-card {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      width: 860px;
+      min-height: 56px;
+      text-align: center;
+      font-size: 16px;
+      line-height: 1.38;
+      opacity: 0;
+      border: 2px solid rgba(247,243,223,0.45);
+      border-radius: 14px;
+      padding: 10px 18px;
+      background: rgba(255,255,255,0.035);
+      box-shadow: 0 8px 22px rgba(0,0,0,0.22);
+      transition: 0.35s ease;
+    }
+
+    .flow-detail-card.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .final-slide {
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .final-title {
+      font-size: 54px;
+      font-weight: 800;
+      margin-bottom: 34px;
+      color: #f6e27a;
+    }
+
+    .final-text {
+      font-size: 34px;
+      line-height: 1.65;
+      max-width: 1100px;
+    }
+
+    .start-video {
+      margin-top: 60px;
+      font-size: 28px;
+      border: 2px solid rgba(247,243,223,0.75);
+      padding: 18px 36px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+
+    .start-video:hover {
+      color: #f6e27a;
+      border-color: #f6e27a;
+      background: rgba(246,226,122,0.08);
+      transform: scale(1.04);
+    }
+
+    .mobile-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 18px;
+      display: none;
+      justify-content: space-between;
+      padding: 0 22px;
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    .mobile-nav button {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2px solid rgba(247,243,223,0.6);
+      background: rgba(0,0,0,0.28);
+      color: #f7f3df;
+      font-size: 34px;
+      line-height: 1;
+      cursor: pointer;
+      pointer-events: auto;
+      backdrop-filter: blur(4px);
+    }
+
+    .mobile-nav button:active {
+      transform: scale(0.92);
+      background: rgba(246,226,122,0.14);
+      border-color: #f6e27a;
+      color: #f6e27a;
+    }
+
+    @media (max-width: 900px) {
+      .mobile-nav {
+        display: flex;
+      }
+    }
+
+    @keyframes drawLetter {
+      0% { stroke-dashoffset: 520; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    @keyframes fillLetter {
+      0% { fill: transparent; }
+      100% { fill: rgba(247,243,223,0.94); }
+    }
+
+    @keyframes chalkWriteAcross {
+      0% { opacity: 1; left: 82px; top: 78px; transform: rotate(-13deg); }
+      10% { left: 165px; top: 54px; transform: rotate(-8deg); }
+      20% { left: 250px; top: 95px; transform: rotate(-16deg); }
+      30% { left: 340px; top: 60px; transform: rotate(-9deg); }
+      40% { left: 448px; top: 92px; transform: rotate(-15deg); }
+      50% { left: 552px; top: 56px; transform: rotate(-8deg); }
+      60% { left: 660px; top: 98px; transform: rotate(-17deg); }
+      70% { left: 770px; top: 61px; transform: rotate(-10deg); }
+      80% { left: 885px; top: 94px; transform: rotate(-15deg); }
+      92% { opacity: 1; left: 1030px; top: 72px; transform: rotate(-12deg); }
+      100% { opacity: 0; left: 1060px; top: 72px; transform: rotate(-12deg); }
+    }
+
+    @keyframes dustFloat {
+      0% { opacity: 0; transform: translateY(0) scale(0.6); }
+      30% { opacity: 0.75; }
+      100% { opacity: 0; transform: translateY(-18px) scale(1.4); }
+    }
+
+    @keyframes fadeUp {
+      0% { opacity: 0; transform: translateY(22px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes koDisappear {
+      0% { opacity: 1; transform: scale(1); filter: blur(0); }
+      100% { opacity: 0; transform: scale(0.88); filter: blur(2px); }
+    }
+
+    @keyframes enAppear {
+      0% { opacity: 0; transform: scale(0.86); filter: blur(2px); }
+      100% { opacity: 1; transform: scale(1); filter: blur(0); }
+    }
+
+    @keyframes gatherWords {
+      0% { gap: 42px; }
+      100% { gap: 10px; }
+    }
+
+    @keyframes drawArrow {
+      0% { transform: scaleX(0); }
+      100% { transform: scaleX(1); }
+    }
+
+    @keyframes drawCycleArrow {
+      0% { stroke-dashoffset: 180; opacity: 0; }
+      100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+  </style>
+</head>
+
+<body>
+  <section class="slide title-slide active">
+    <div class="title-writing-board">
+      <svg class="title-svg" viewBox="0 0 1160 180">
+        <text class="title-letter letter1" x="100" y="110">신</text>
+        <text class="title-letter letter2" x="200" y="110">경</text>
+        <text class="title-letter letter3" x="300" y="110">계</text>
+        <text class="title-letter letter4" x="430" y="110">물</text>
+        <text class="title-letter letter5" x="530" y="110">리</text>
+        <text class="title-letter letter6" x="630" y="110">치</text>
+        <text class="title-letter letter7" x="730" y="110">료</text>
+        <text class="title-letter letter8" x="830" y="110">학</text>
+        <text class="title-letter letter9" x="940" y="110">2</text>
+      </svg>
+
+      <div class="writing-chalk"></div>
+      <div class="chalk-dust-point dust1"></div>
+      <div class="chalk-dust-point dust2"></div>
+      <div class="chalk-dust-point dust3"></div>
+      <div class="chalk-dust-point dust4"></div>
+      <div class="chalk-dust-point dust5"></div>
+      <div class="chalk-dust-point dust6"></div>
+      <div class="chalk-dust-point dust7"></div>
+    </div>
+
+    <div class="presenter chalk">발표자 김재동</div>
+    <div class="sub-caption chalk">영상 발표 사전 안내</div>
+
+    <div class="page-number">01</div>
+  </section>
+
+  <section class="slide word-slide">
+    <div class="word-transform chalk" id="cdmWords">
+      <div class="word-box">
+        <span class="ko-word">임상</span>
+        <span class="en-word">Clinical</span>
+      </div>
+
+      <div class="word-box">
+        <span class="ko-word">의사</span>
+        <span class="en-word">Decision</span>
+      </div>
+
+      <div class="word-box">
+        <span class="ko-word">결정</span>
+        <span class="en-word">Making</span>
+      </div>
+    </div>
+
+    <div class="definition-card chalk" id="cdmDescription">
+      임상의사결정은 환자의 정보를 수집하고, 검진과 평가 결과를 해석하여,
+      환자에게 가장 적절한 치료계획과 중재 방향을 선택하는 과정입니다.
+    </div>
+
+    <div class="page-number">02</div>
+  </section>
+
+  <section class="slide concept-intro-slide">
+    <div class="small-label chalk">Video Concept</div>
+
+    <div class="big-sentence chalk">
+      이번 영상은<br>
+      <span class="yellow">임상의사결정</span> 과정에 따라<br>
+      환자 케이스를 해석하고 치료를 진행하는 내용입니다.
+    </div>
+
+    <div class="note-box chalk">
+      후배 물리치료사를 대상으로, 선배 물리치료사가 실제 환자 케이스를 바탕으로
+      검진부터 결과 확인까지의 사고 흐름을 설명하는 형식입니다.
+    </div>
+
+    <div class="page-number">03</div>
+  </section>
+
+  <section class="slide flow-slide">
+    <div class="flow-title chalk">Clinical Decision Making Process</div>
+    <div class="flow-subtitle chalk">검진에서 결과 확인까지 이어지는 치료사의 사고 흐름</div>
+
+    <div class="process-stage" id="processStage">
+      <div class="patient-center chalk">Patient<br>Case</div>
+
+      <svg class="cycle-svg" viewBox="0 0 1160 500">
+        <defs>
+          <marker
+            id="arrowHead"
+            markerWidth="7"
+            markerHeight="7"
+            refX="6"
+            refY="3.5"
+            orient="auto"
+            markerUnits="strokeWidth"
+          >
+            <path d="M 0 0 L 7 3.5 L 0 7 Z" fill="#f6e27a"></path>
+          </marker>
+        </defs>
+
+        <path class="cycle-arrow arrow-cycle-1" d="M 650 63 C 735 55, 800 78, 833 118" />
+        <path class="cycle-arrow arrow-cycle-2" d="M 897 214 C 918 250, 910 285, 882 320" />
+        <path class="cycle-arrow arrow-cycle-3" d="M 820 374 C 735 420, 665 432, 615 412" />
+        <path class="cycle-arrow arrow-cycle-4" d="M 490 412 C 390 425, 280 395, 240 345" />
+        <path class="cycle-arrow arrow-cycle-5" d="M 210 260 C 190 220, 195 175, 225 140" />
+        <path class="cycle-arrow arrow-cycle-6" d="M 300 110 C 385 50, 455 45, 510 62" />
+      </svg>
+
+      <div class="step linear1 circle1" id="step1" data-title="검진" data-desc="환자의 병력, 현재 증상, 움직임 양상, 기능 제한을 확인하여 치료적 문제를 찾는 단계입니다.">
+        <svg class="icon" viewBox="0 0 48 48">
+          <circle cx="21" cy="21" r="12"></circle>
+          <line x1="30" y1="30" x2="40" y2="40"></line>
+        </svg>
+        <div>검진</div>
+      </div>
+
+      <div class="linear-arrow la1" id="arrow1"></div>
+
+      <div class="step linear2 circle2" id="step2" data-title="평가" data-desc="검진으로 얻은 자료를 해석하여 환자의 기능 수준과 주요 제한 요인을 판단하는 단계입니다.">
+        <svg class="icon" viewBox="0 0 48 48">
+          <rect x="12" y="8" width="24" height="34" rx="3"></rect>
+          <line x1="18" y1="18" x2="30" y2="18"></line>
+          <line x1="18" y1="26" x2="30" y2="26"></line>
+          <path d="M18 34 L22 38 L31 29"></path>
+        </svg>
+        <div>평가</div>
+      </div>
+
+      <div class="linear-arrow la2" id="arrow2"></div>
+
+      <div class="step linear3 circle3" id="step3" data-title="진단" data-desc="평가 결과를 바탕으로 환자의 핵심 문제를 규명하고, 물리치료적 판단을 구조화하는 단계입니다.">
+        <svg class="icon" viewBox="0 0 48 48">
+          <path d="M16 30 C9 25 10 14 18 12 C21 7 30 8 32 14 C40 15 41 27 34 31"></path>
+          <path d="M18 32 L14 40"></path>
+          <path d="M30 32 L34 40"></path>
+          <path d="M20 22 H28"></path>
+          <path d="M24 18 V26"></path>
+        </svg>
+        <div>진단</div>
+      </div>
+
+      <div class="linear-arrow la3" id="arrow3"></div>
+
+      <div class="step linear4 circle4 large" id="step4" data-title="치료계획 및 예후" data-desc="환자의 현재 상태와 회복 가능성을 고려하여 치료 목표, 치료 방향, 예상되는 기능 변화를 설정하는 단계입니다.">
+        <svg class="icon" viewBox="0 0 48 48">
+          <path d="M10 38 L20 10 L28 28 L38 14"></path>
+          <circle cx="20" cy="10" r="3"></circle>
+          <circle cx="28" cy="28" r="3"></circle>
+          <circle cx="38" cy="14" r="3"></circle>
+        </svg>
+        <div>치료계획<br>및 예후</div>
+      </div>
+
+      <div class="linear-arrow la4" id="arrow4"></div>
+
+      <div class="step linear5 circle5" id="step5" data-title="중재" data-desc="설정한 치료계획에 따라 환자에게 필요한 운동치료, 기능훈련, 자세조절훈련 등을 적용하는 단계입니다.">
+        <svg class="icon" viewBox="0 0 48 48">
+          <path d="M15 34 V18"></path>
+          <path d="M21 34 V12"></path>
+          <path d="M27 34 V16"></path>
+          <path d="M33 34 V22"></path>
+          <path d="M13 34 C15 41 33 41 35 34"></path>
+        </svg>
+        <div>중재</div>
+      </div>
+
+      <div class="linear-arrow la5" id="arrow5"></div>
+
+      <div class="step linear6 circle6" id="step6" data-title="결과" data-desc="중재 후 환자의 변화와 목표 달성 정도를 확인하고, 다음 치료 방향을 다시 결정하는 단계입니다.">
+        <svg class="icon" viewBox="0 0 48 48">
+          <line x1="10" y1="38" x2="40" y2="38"></line>
+          <line x1="14" y1="34" x2="14" y2="24"></line>
+          <line x1="24" y1="34" x2="24" y2="16"></line>
+          <line x1="34" y1="34" x2="34" y2="10"></line>
+        </svg>
+        <div>결과</div>
+      </div>
+    </div>
+
+    <div class="flow-detail-card chalk" id="flowDetail">
+      모든 과정이 연결된 뒤, 각 단계를 클릭하면 해당 과정의 의미가 표시됩니다.
+    </div>
+
+    <div class="page-number">04</div>
+  </section>
+
+  <section class="slide final-slide">
+    <div class="final-title chalk">영상 시청 전 안내</div>
+
+    <div class="final-text chalk">
+      이제 영상에서는 한 명의 환자 케이스를 중심으로<br>
+      검진, 평가, 진단, 치료계획 및 예후, 중재, 결과가<br>
+      어떻게 하나의 임상의사결정 과정으로 연결되는지 보여드리겠습니다.
+    </div>
+
+    <div class="start-video chalk" id="startVideoButton">영상 시작</div>
+
+    <div class="page-number">05</div>
+  </section>
+
+  <div class="mobile-nav">
+    <button id="prevButton" type="button">‹</button>
+    <button id="nextButton" type="button">›</button>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll(".slide");
+    let currentSlide = 0;
+
+    const flowItems = [
+      "step1",
+      "arrow1",
+      "step2",
+      "arrow2",
+      "step3",
+      "arrow3",
+      "step4",
+      "arrow4",
+      "step5",
+      "arrow5",
+      "step6"
+    ];
+
+    let flowIndex = 0;
+    let circleModeStarted = false;
+
+    function showSlide(nextIndex) {
+      slides[currentSlide].classList.remove("active");
+      currentSlide = nextIndex;
+      slides[currentSlide].classList.add("active");
+
+      if (currentSlide === 3) {
+        resetFlow();
+      }
+    }
+
+    function resetFlow() {
+      flowIndex = 0;
+      circleModeStarted = false;
+
+      const processStage = document.getElementById("processStage");
+      processStage.classList.remove("circle-mode");
+
+      flowItems.forEach(function(id) {
+        const element = document.getElementById(id);
+
+        if (element.classList.contains("step")) {
+          element.classList.remove("visible-step");
+          element.classList.remove("selected");
+        }
+
+        if (element.classList.contains("linear-arrow")) {
+          element.classList.remove("visible-arrow");
+        }
+      });
+
+      const flowDetail = document.getElementById("flowDetail");
+      flowDetail.classList.remove("show");
+      flowDetail.textContent = "모든 과정이 연결된 뒤, 각 단계를 클릭하면 해당 과정의 의미가 표시됩니다.";
+    }
+
+    function showNextFlowItem() {
+      if (flowIndex >= flowItems.length) {
+        startCircleMode();
+        return;
+      }
+
+      const id = flowItems[flowIndex];
+      const element = document.getElementById(id);
+
+      if (element.classList.contains("linear-arrow")) {
+        element.classList.add("visible-arrow");
+      } else {
+        element.classList.add("visible-step");
+      }
+
+      flowIndex++;
+
+      if (flowIndex >= flowItems.length) {
+        setTimeout(startCircleMode, 650);
+      }
+    }
+
+    function startCircleMode() {
+      if (circleModeStarted) {
+        return;
+      }
+
+      circleModeStarted = true;
+      const processStage = document.getElementById("processStage");
+      processStage.classList.add("circle-mode");
+
+      const flowDetail = document.getElementById("flowDetail");
+      flowDetail.textContent = "임상의사결정은 한 번의 직선 과정이 아니라, 환자 상태에 따라 다시 판단하고 수정되는 순환적 사고 과정입니다.";
+      flowDetail.classList.add("show");
+    }
+
+    function goNext() {
+      if (currentSlide === 3 && flowIndex < flowItems.length) {
+        showNextFlowItem();
+        return;
+      }
+
+      if (currentSlide === 3 && flowIndex >= flowItems.length && !circleModeStarted) {
+        startCircleMode();
+        return;
+      }
+
+      if (currentSlide < slides.length - 1) {
+        showSlide(currentSlide + 1);
+      }
+    }
+
+    function goPrev() {
+      if (currentSlide > 0) {
+        showSlide(currentSlide - 1);
+      }
+    }
+
+    document.addEventListener("keydown", function(event) {
+      if (event.key === "ArrowRight") {
+        goNext();
+      }
+
+      if (event.key === "ArrowLeft") {
+        goPrev();
+      }
+    });
+
+    const cdmWords = document.getElementById("cdmWords");
+    const cdmDescription = document.getElementById("cdmDescription");
+
+    cdmWords.addEventListener("click", function() {
+      cdmDescription.classList.add("show");
+    });
+
+    const steps = document.querySelectorAll(".step");
+    const flowDetail = document.getElementById("flowDetail");
+
+    steps.forEach(function(step) {
+      step.addEventListener("click", function() {
+        steps.forEach(function(item) {
+          item.classList.remove("selected");
+        });
+
+        step.classList.add("selected");
+
+        const title = step.getAttribute("data-title");
+        const desc = step.getAttribute("data-desc");
+
+        flowDetail.innerHTML = "<strong>" + title + "</strong><br>" + desc;
+        flowDetail.classList.add("show");
+      });
+    });
+
+    document.getElementById("startVideoButton").addEventListener("click", function() {
+      window.location.href = "https://youtu.be/0sFUG1Qb1fQ";
+    });
+
+    document.getElementById("nextButton").addEventListener("click", function(event) {
+      event.stopPropagation();
+      goNext();
+    });
+
+    document.getElementById("prevButton").addEventListener("click", function(event) {
+      event.stopPropagation();
+      goPrev();
+    });
+  </script>
+</body>
+</html>
